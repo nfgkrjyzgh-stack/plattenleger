@@ -382,17 +382,15 @@ function render(){
   }else if(me===null){
     h=`<h1>Wer bist du?</h1><p>Tippe auf deinen Namen.</p>${G.n.map((n,i)=>`<button class="go" style="background:var(--card);color:var(--ink)" data-a="me" data-v="${i}">${esc(n)}</button>`).join('')}`;
   }else{
-    const n=G.n.length,g=R%n,d=(R+1)%n,s=SONGS[song(R)],mine=cards(),done=R in log;dj=me===d;
+    const n=G.n.length,d=(R+1)%n,s=SONGS[song(R)],mine=cards(),done=R in log;dj=me===d;
     h=`<div class="top"><span>Runde ${R+1}</span><span>${mine.length} von ${G.goal} Karten</span></div>`;
-    if(mine.length>=G.goal)h+=`<h1>Gewonnen!</h1><p>Sag es den anderen, ${esc(G.n[me])}.</p><div class="line">${mine.map(i=>card(i)).join('')}</div>`;
-    else if(me===g){
-      if(!done){const c=cards(R);h+=`<h1>Du rätst</h1><p>${esc(G.n[d])} spielt den Song. Wann kam er raus? Tippe auf das passende Plus.</p><div class="line">${c.map((k,i)=>gb(i)+card(k)).join('')+gb(c.length)}</div><button class="go" data-a="reveal" ${gap===null?'disabled':''}>Aufdecken</button>`}
+    if(mine.length>=G.goal)h+=`<h1>Geschafft!</h1><p>${G.goal} Karten, ${esc(G.n[me])}! Hat in dieser Runde sonst niemand das Ziel erreicht, hast du gewonnen. Sonst gewinnt ihr gemeinsam.</p><div class="line">${mine.map(i=>card(i)).join('')}</div>`;
+    else if(!dj){
+      if(!done){const c=cards(R);h+=`<h1>Du rätst</h1><p>${esc(G.n[d])} spielt den Song. Wann kam er raus? Tippe auf das passende Plus.</p><div class="line">${c.map((k,i)=>gb(i)+card(k)).join('')+gb(c.length)}</div><button class="go" data-a="reveal" ${gap===null?'disabled':''}>Aufdecken</button>${n>2?'<p>Erst aufdecken, wenn alle ein Plus gewählt haben.</p>':''}`}
       else h+=`<div class="big year">${s.y}</div><h2>${esc(s.t)}</h2><p>${esc(s.a)}</p><p><b>${log[R]?'Richtig! Du behältst die Karte.':'Daneben. Die Karte ist weg.'}</b></p><div class="line">${mine.map(k=>card(k,k===song(R))).join('')}</div>`;
-    }else if(dj)h+=`<h1>Du bist DJ</h1><p>${esc(G.n[g])} rät. Nicht verraten!</p><div class="big year" style="font-size:80px;margin-top:18px">${s.y}</div><h2>${esc(s.t)}</h2><p>${esc(s.a)}</p><a class="go" target="_blank" rel="noopener" href="${esc(url(s))}">Song öffnen</a>`;
-    else h+=`<h1>Hör zu</h1><p>${esc(G.n[g])} rät, ${esc(G.n[d])} ist DJ.</p>${mine.length?`<span class="lab">Deine Zeitleiste</span><div class="line">${mine.map(i=>card(i)).join('')}</div>`:''}`;
-    const nx=R+1,who=i=>i===me?'du':esc(G.n[i]);
-    h+=`<div class="next"><button class="go" data-a="next" ${me===g&&!done||R>=last()?'disabled':''}>Weiter zu Runde ${R+2}</button><p>Alle tippen nach dem Aufdecken auf „Weiter“. Überall muss dieselbe Rundennummer stehen.</p>
-    <div class="row" style="justify-content:space-between">${R>0?'<button class="plain" data-a="prev">Runde zurück</button>':''}${me===g&&!done?'<button class="plain" data-a="next">Song fehlt: überspringen</button>':''}<button class="plain" data-a="openinvite">Einladen</button><button class="plain" data-a="${msg==='ende'?'quit':'ask'}">${msg==='ende'?'Wirklich neues Spiel?':'Neues Spiel'}</button></div></div>`;
+    }else h+=`<h1>Du bist DJ</h1><p>${n>2?'Alle anderen raten':esc(G.n[(d+1)%n])+' rät'}. Nicht verraten!</p><div class="big year" style="font-size:80px;margin-top:18px">${s.y}</div><h2>${esc(s.t)}</h2><p>${esc(s.a)}</p><a class="go" target="_blank" rel="noopener" href="${esc(url(s))}">Song öffnen</a>`;
+    h+=`<div class="next"><button class="go" data-a="next" ${!dj&&!done&&mine.length<G.goal||R>=last()?'disabled':''}>Weiter zu Runde ${R+2}</button><p>Alle tippen nach dem Aufdecken auf „Weiter“. Überall muss dieselbe Rundennummer stehen.</p>
+    <div class="row" style="justify-content:space-between">${R>0?'<button class="plain" data-a="prev">Runde zurück</button>':''}${!dj&&!done&&mine.length<G.goal?'<button class="plain" data-a="next">Song fehlt: überspringen</button>':''}<button class="plain" data-a="openinvite">Einladen</button><button class="plain" data-a="${msg==='ende'?'quit':'ask'}">${msg==='ende'?'Wirklich neues Spiel?':'Neues Spiel'}</button></div></div>`;
   }
   document.body.className=dj?'dj':'';app.innerHTML=h;
 }
